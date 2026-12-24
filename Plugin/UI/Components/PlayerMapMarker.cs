@@ -1,4 +1,5 @@
 using System;
+using DynamicMaps.Data;
 using DynamicMaps.ExternalModSupport;
 using DynamicMaps.Utils;
 using EFT;
@@ -20,10 +21,12 @@ namespace DynamicMaps.UI.Components
         public static PlayerMapMarker Create(IPlayer player, GameObject parent, string imagePath, Color color, string category,
                                              Vector2 size, float degreesRotation, float scale, bool useViewpoint)
         {
-            var name = player?.Profile?.GetCorrectedNickname() ?? "Camera";
+            var name = player?.Profile?.GetCorrectedNickname();
             var position = useViewpoint ? FreecamSupport.GetViewpoint(player).Position : player.Position;
             
-            var marker = Create<PlayerMapMarker>(parent, name, category, imagePath, color, MathUtils.ConvertToMapPosition(position), size, Pivot, degreesRotation, scale);
+            var marker = Create<PlayerMapMarker>(parent, name ?? "Camera", category, imagePath, color, MathUtils.ConvertToMapPosition(position), size, Pivot, degreesRotation, scale);
+            if (name != null)
+                marker.SetTextSource(MarkerTextSource.Nickname);
             marker.IsDynamic = true;
             marker.Player = player;
             marker.UseViewpoint = useViewpoint;

@@ -86,6 +86,27 @@ namespace DynamicMaps.UI.Components
         public event Action<ILayerBound> OnPositionChanged;
 
         private string Text { get; set; }
+        private MarkerTextSource _textSource;
+
+        internal void SetTextSource(MarkerTextSource source)
+        {
+            if (_textSource == source)
+                return;
+
+            _textSource = source;
+            RefreshLanguage();
+        }
+
+        internal void RefreshLanguage()
+        {
+            Label.text = _textSource switch
+            {
+                MarkerTextSource.Nickname => Text,
+                MarkerTextSource.Game => GameText.Get(Text),
+                _ => MapText.Get(Text)
+            };
+        }
+
         public string Category { get; private set; }
         public MapView ContainingMapView { get; set; }
 
@@ -195,6 +216,7 @@ namespace DynamicMaps.UI.Components
             var mapMarker = Create<MapMarker>(parent, def.Text, def.Category, def.ImagePath, def.Color, def.Position, size,
                                               def.Pivot, degreesRotation, scale, def.ShowInRaid, def.Sprite);
             mapMarker.AssociatedItemId = def.AssociatedItemId;
+            mapMarker.SetTextSource(def.TextSource);
 
             return mapMarker;
         }
@@ -260,7 +282,7 @@ namespace DynamicMaps.UI.Components
             marker.Label.enableAutoSizing = true;
             marker.Label.fontSizeMin = MarkerMinFontSize;
             marker.Label.fontSizeMax = MarkerMaxFontSize;
-            marker.Label.text = marker.Text;
+            marker.RefreshLanguage();
 
             marker._hasSetOutline = UIUtils.TrySetTMPOutline(marker.Label);
 

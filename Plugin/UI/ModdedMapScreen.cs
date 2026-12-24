@@ -76,6 +76,7 @@ namespace DynamicMaps.UI
         private MapViewportState _transitionFromState;
         private MapLayout _transitionFromLayout;
         private MapLayout _targetLayout;
+        private Il2CppSystem.Action _unsubscribeLanguage;
         private bool _editingMiniMapPosition;
         private Vector2 _miniMapEditPosition;
         
@@ -149,6 +150,11 @@ namespace DynamicMaps.UI
 
         private void Awake()
         {
+            var manager = LocalizationManager.Instance;
+            MapText.SetCulture(manager?.Culture);
+            GameText.PrepareEnglish(manager);
+            Settings.RefreshLanguage();
+
             // make our game object hierarchy
             var scrollRectGo = UIUtils.CreateUIGameObject(gameObject, "Scroll");
             var scrollMaskGo = UIUtils.CreateUIGameObject(scrollRectGo, "ScrollMask");
@@ -243,10 +249,26 @@ namespace DynamicMaps.UI
             
             // load initial maps from path
             _mapSelectDropdown.LoadMapDefsFromPath(MapRelPath);
+            _unsubscribeLanguage = manager?.AddLocaleUpdateListener(RefreshLanguage);
+        }
+
+        private void RefreshLanguage()
+        {
+            var manager = LocalizationManager.Instance;
+            var changed = MapText.SetCulture(manager?.Culture);
+            GameText.PrepareEnglish(manager);
+            if (!changed)
+                return;
+
+            Settings.RefreshLanguage();
+            _mapView.RefreshLanguage();
+            _levelSelectSlider.RefreshLanguage();
+            _mapSelectDropdown.RefreshLanguage(_mapView.CurrentMapDef);
         }
 
         private void OnDestroy()
         {
+            _unsubscribeLanguage?.Invoke();
             if (_scrollRect != null)
             {
                 _scrollRect.OnBeginDragCallback = null;
@@ -271,6 +293,8 @@ namespace DynamicMaps.UI
             {
                 return;
             }
+            if (GameText.ApplyPendingEnglish())
+                _mapView.RefreshLanguage();
             if (IsExternalMode(_mode) && _externalMaps.Active == null)
             {
                 RequestMode(_peekComponent != null && _peekComponent.ShouldShowMiniMap
@@ -317,6 +341,7 @@ namespace DynamicMaps.UI
 
         internal void OnMapScreenShow()
         {
+            RefreshLanguage();
             if (_mainParent == null)
             {
                 _mainParent = ParentTransform;

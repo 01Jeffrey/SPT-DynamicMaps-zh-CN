@@ -8,16 +8,23 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
   <PropertyGroup>
-    <TarkovDir Condition=" '$(TarkovDir)' == '' ">D:\SPT 5.0\</TarkovDir>
+    <TarkovDir Condition=" '$(TarkovDir)' == '' ">$(SPT_GAME_DIR)</TarkovDir>
+    <TarkovDir Condition=" '$(TarkovDir)' != '' ">$([MSBuild]::EnsureTrailingSlash('$(TarkovDir)'))</TarkovDir>
     <TarkovDeployDir Condition=" '$(TarkovDeployDir)' == '' ">$(TarkovDir)</TarkovDeployDir>
-    <DeployToTarkov Condition=" '$(DeployToTarkov)' == '' ">true</DeployToTarkov>
+    <DeployToTarkov Condition=" '$(DeployToTarkov)' == '' ">false</DeployToTarkov>
     <TarkovPluginsSPTDir>$(TarkovDir)BepInEx\plugins\sptushonka\</TarkovPluginsSPTDir>
     <TarkovInteropDir>$(TarkovDir)BepInEx\interop\</TarkovInteropDir>
     <TarkovBepInExCoreDir>$(TarkovDir)BepInEx\core\</TarkovBepInExCoreDir>
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Localization\Chinese.json" LogicalName="DynamicMaps.Chinese.json" />
     <Reference Include="Assembly-CSharp">
       <HintPath>$(TarkovInteropDir)Assembly-CSharp.dll</HintPath>
     </Reference>
@@ -119,10 +126,12 @@
 
   <!-- Gets the version property from the VERSION.txt file -->
   <Target Name="PreBuild" BeforeTargets="PreBuildEvent">
+    <Error Condition=" '$(TarkovDir)' == '' or !Exists('$(TarkovInteropDir)Assembly-CSharp.dll') " Text="Set SPT_GAME_DIR or pass -p:TarkovDir with an initialized SPT 5.0 game directory." />
     <ItemGroup>
       <VersionFile Include="VERSION.txt" />
       <VersionCs Include="$(ProjectDir)Version.cs" />
-      <Compile Include="@(VersionCs)" Exclude="@(VersionCs)" /> <!-- Resolves double include -->
+      <Compile Remove="Version.cs" />
+      <Compile Include="@(VersionCs)" />
       <FileWrites Include="@(VersionCs)" />
     </ItemGroup>
 

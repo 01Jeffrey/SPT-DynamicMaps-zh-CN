@@ -36,9 +36,12 @@ namespace DynamicMaps.Data
         public List<BoundingRectangularSolid> GameBounds { get; set; }
     }
 
+    internal enum MarkerTextSource { Map, Game, Nickname }
+
     public class MapMarkerDef
     {
         public string Text { get; set; } = "";
+        internal MarkerTextSource TextSource { get; set; }
 
         [JsonRequired]
         public string ImagePath { get; set; }

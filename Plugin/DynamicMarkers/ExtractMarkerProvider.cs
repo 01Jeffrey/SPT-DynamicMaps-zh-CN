@@ -162,7 +162,8 @@ namespace DynamicMaps.DynamicMarkers
             {
                 Category = ExtractCategory,
                 ImagePath = ExtractImagePath,
-                Text = extract.Settings.Name.BsgLocalized(),
+                Text = extract.Settings.Name,
+                TextSource = MarkerTextSource.Game,
                 Position = MathUtils.ConvertToMapPosition(extract.transform)
             };
 

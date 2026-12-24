@@ -53,7 +53,7 @@ namespace DynamicMaps.Patches
             catch (Exception ex)
             {
                 Plugin.Log.LogError("Failed to load: " + ex.ToString());
-                NotificationManager.DisplayWarningNotification("Failed to load Dynamic Maps server config - check the server");
+                NotificationManager.DisplayWarningNotification(MapText.Get("Failed to load Dynamic Maps server config - check the server"));
                 return null;
             }
         }

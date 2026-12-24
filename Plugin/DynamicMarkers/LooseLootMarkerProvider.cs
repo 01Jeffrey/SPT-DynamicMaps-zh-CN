@@ -160,7 +160,9 @@ namespace DynamicMaps.DynamicMarkers
             if (sprite != null)
             {
                 var map = _map;
-                var marker = map.AddTransformMarker(item.TrackableTransform, item.Item.TemplateId.LocalizedName(), "Loot", Settings.LootItemColor.Value, sprite);
+                var nameKey = $"{item.Item.TemplateId} Name";
+                var marker = map.AddTransformMarker(item.TrackableTransform, nameKey, "Loot", Settings.LootItemColor.Value, sprite);
+                marker.SetTextSource(MarkerTextSource.Game);
                 
                 marker.Settle(item.RigidBody, settled =>
                 {
@@ -169,7 +171,8 @@ namespace DynamicMaps.DynamicMarkers
 
                     _markers[item] = map.ReplaceWithStaticMarker(settled, new MapMarkerDef
                     {
-                        Text = item.Item.TemplateId.LocalizedName(),
+                        Text = nameKey,
+                        TextSource = MarkerTextSource.Game,
                         Category = "Loot",
                         Color = Settings.LootItemColor.Value,
                         Sprite = sprite

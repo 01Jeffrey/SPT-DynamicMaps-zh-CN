@@ -26,7 +26,7 @@ namespace DynamicMaps.UI.Controls
             }
 
             var mapPosition = MathUtils.ConvertToMapPosition(viewpoint.Position);
-            Text.text = $"{(player == null ? "Camera" : "Player")}: {mapPosition.x:F} {mapPosition.y:F} {mapPosition.z:F}";
+            Text.text = $"{MapText.Get(player == null ? "Camera" : "Player")}: {mapPosition.x:F} {mapPosition.y:F} {mapPosition.z:F}";
         }
     }
 }

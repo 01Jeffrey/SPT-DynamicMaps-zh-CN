@@ -4,6 +4,19 @@
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
 # User-specific files
+/.maps-build/
+/.env
+/.env.*
+/release/
+/Plugin/release/
+*.csproj.user
+*.local.props
+*.local.targets
+*.pfx
+*.key
+*.pem
+*.log
+*.pdb
 *.rsuser
 *.suo
 *.user

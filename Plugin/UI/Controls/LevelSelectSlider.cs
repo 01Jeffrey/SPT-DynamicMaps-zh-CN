@@ -46,8 +46,8 @@ namespace DynamicMaps.UI.Controls
                     _scrollbar.SetValueWithoutNotify(_levels.IndexOf(value) / (_levels.Count - 1f));
                 }
 
-                _text.text = $"Level {value}";
                 _selectedLevel = value;
+                RefreshLanguage();
             }
         }
 
@@ -55,6 +55,12 @@ namespace DynamicMaps.UI.Controls
         private Scrollbar _scrollbar;
         private List<int> _levels = [];
         private bool _hasSetOutline;
+
+        internal void RefreshLanguage()
+        {
+            if (_selectedLevel != int.MinValue)
+                _text.text = $"{MapText.Get("Level")} {_selectedLevel}";
+        }
 
         public static LevelSelectSlider Create(GameObject prefab, Transform parent)
         {

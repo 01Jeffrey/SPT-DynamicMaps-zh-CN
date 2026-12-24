@@ -77,11 +77,16 @@ namespace DynamicMaps.UI.Components
             label.Label.autoSizeTextContainer = true;
             label.Label.fontSize = def.FontSize;
             label.Label.alignment = TextAlignmentOptions.Center;
-            label.Label.text = label.Text;
+            label.RefreshLanguage();
 
             label._hasSetOutline = UIUtils.TrySetTMPOutline(label.Label);
 
             return label;
+        }
+
+        internal void RefreshLanguage()
+        {
+            Label.text = MapText.Get(Text);
         }
 
         private void OnEnable()

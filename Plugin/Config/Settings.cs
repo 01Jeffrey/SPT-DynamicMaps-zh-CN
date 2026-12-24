@@ -6,6 +6,7 @@ using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP.Configuration;
 using DynamicMaps.ExternalModSupport;
 using DynamicMaps.Utils;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 
 // THIS IS HEAVILY BASED ON DRAKIAXYZ'S SPT-QuickMoveToContainer
@@ -1109,12 +1110,52 @@ namespace DynamicMaps.Config
             
             MapPreferences[location] = preference;
             ConfigEntries.Add(preference);
+            Localize(preference);
             RecalcOrder();
         }
 
         public static string GetPreferredMap(string location)
         {
             return MapPreferences.TryGetValue(location, out var preference) ? preference.Value : "Automatic";
+        }
+
+        internal static void RefreshLanguage()
+        {
+            foreach (var entry in ConfigEntries)
+                Localize(entry);
+        }
+
+        private static void Localize(ConfigEntryBase entry)
+        {
+            // Only override what ConfigurationManager displays. Keep saved keys and values stable.
+            var attributes = (ConfigurationManagerAttributes)entry.Description.Tags[0];
+            attributes.Category = MapText.IsChinese ? MapText.Get(entry.Definition.Section) : null;
+            attributes.DispName = MapText.IsChinese ? MapText.Get(entry.Definition.Key) : null;
+            attributes.Description = MapText.IsChinese ? MapText.Get(entry.Description.Description) : null;
+
+            // ConfigurationManager normally draws these choices with ToString(), which
+            // would expose the English values used in the config file.
+            attributes.CustomDrawer = !MapText.IsChinese ? null : entry switch
+            {
+                ConfigEntry<EMiniMapShape> => ChoiceDrawer(Enum.GetValues<EMiniMapShape>(), 2),
+                ConfigEntry<EMiniMapPosition> => ChoiceDrawer(Enum.GetValues<EMiniMapPosition>(), 5),
+                ConfigEntry<string> when entry.Description.AcceptableValues is AcceptableValueList<string> list
+                    => ChoiceDrawer(list.AcceptableValues, 2),
+                _ => null
+            };
+        }
+
+        private static Action<ConfigEntryBase> ChoiceDrawer<T>(T[] choices, int columns)
+        {
+            Il2CppStringArray labels = choices.Select(value => MapText.Get(value.ToString())).ToArray();
+            return entry =>
+            {
+                var setting = (ConfigEntry<T>)entry;
+                var current = Array.IndexOf(choices, setting.Value);
+                var selected = GUILayout.SelectionGrid(current, labels, Math.Min(columns, choices.Length));
+                if (selected != current && selected >= 0 && selected < choices.Length)
+                    setting.Value = choices[selected];
+            };
         }
 
         private static void RecalcOrder()

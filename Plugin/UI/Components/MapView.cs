@@ -295,6 +295,14 @@ namespace DynamicMaps.UI.Components
             }
         }
 
+        internal void RefreshLanguage()
+        {
+            foreach (var label in _labels)
+                label.RefreshLanguage();
+            foreach (var marker in _markers)
+                marker.RefreshLanguage();
+        }
+
         public void UnloadMap()
         {
             if (CurrentMapDef == null)

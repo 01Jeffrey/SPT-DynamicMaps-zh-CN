@@ -95,13 +95,11 @@ namespace DynamicMaps.Utils
         {
             var markers = new List<MapMarkerDef>();
 
+            var questNameKey = quest.Template?.NameLocaleKey;
             var conditions = GetIncompleteQuestConditions(player, quest);
             foreach (var condition in conditions)
             {
-                var questName = quest.Template?.NameLocaleKey.BsgLocalized();
-                var conditionDescription = condition.id.BsgLocalized();
-
-                var positions = GetPositionsForCondition(condition, questName, conditionDescription);
+                var positions = GetPositionsForCondition(condition);
                 foreach (var position in positions)
                 {
                     var isDuplicate = false;
@@ -123,15 +121,14 @@ namespace DynamicMaps.Utils
                         continue;
                     }
 
-                    markers.Add(CreateQuestMapMarkerDef(position, questName));
+                    markers.Add(CreateQuestMapMarkerDef(position, questNameKey));
                 }
             }
 
             return markers;
         }
 
-        private static IEnumerable<Vector3> GetPositionsForCondition(Condition condition, string questName,
-                                                                    string conditionDescription)
+        private static IEnumerable<Vector3> GetPositionsForCondition(Condition condition)
         {
             switch (condition)
             {
@@ -194,7 +191,7 @@ namespace DynamicMaps.Utils
                 case ConditionCounterCreator conditionCreator:
                 {
                     // this will recurse back into this method
-                    foreach (var position in GetPositionsForConditionCreator(conditionCreator, questName, conditionDescription))
+                    foreach (var position in GetPositionsForConditionCreator(conditionCreator))
                     {
                         yield return position;
                     }
@@ -203,13 +200,12 @@ namespace DynamicMaps.Utils
             }
         }
 
-        private static IEnumerable<Vector3> GetPositionsForConditionCreator(ConditionCounterCreator conditionCreator,
-                                                                            string questName, string conditionDescription)
+        private static IEnumerable<Vector3> GetPositionsForConditionCreator(ConditionCounterCreator conditionCreator)
         {
             var counter = conditionCreator._templateConditions;
             foreach (var condition in counter.Conditions)
             {
-                foreach (var position in GetPositionsForCondition(condition, questName, conditionDescription))
+                foreach (var position in GetPositionsForCondition(condition))
                 {
                     yield return position;
                 }
@@ -345,7 +341,7 @@ namespace DynamicMaps.Utils
             return triggerWithIds.Where(t => t.Id == zoneId);
         }
 
-        private static MapMarkerDef CreateQuestMapMarkerDef(Vector3 position, string questName)
+        private static MapMarkerDef CreateQuestMapMarkerDef(Vector3 position, string questNameKey)
         {
             return new MapMarkerDef
             {
@@ -354,7 +350,8 @@ namespace DynamicMaps.Utils
                 ImagePath = QuestImagePath,
                 Position = position,
                 Pivot = QuestPivot,
-                Text = questName
+                Text = questNameKey,
+                TextSource = MarkerTextSource.Game
             };
         }
     }

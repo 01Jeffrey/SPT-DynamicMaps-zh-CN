@@ -96,11 +96,11 @@ See [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) for known current issues and [`FEATURE_
 
 ## Installation
 
-[Releases are here](https://github.com/mpstark/SPT-DynamicMaps/releases). Open zip file and drag `BepInEx` folder into root of your SPT-AKI install.
+[Releases are here](https://github.com/01Jeffrey/SPT-DynamicMaps-zh-CN/releases). Open the zip file and drag `BepInEx` and `SPT_Runtime` folders into the root of your SPT install.
 
 ## License
 
-Distributed under the MIT license. See [`LICENSE.txt`](LICENSE.txt) for more details.
+Distributed under the MIT license. See [`LICENSE`](LICENSE) for more details.
 
 ## Acknowledgments
 

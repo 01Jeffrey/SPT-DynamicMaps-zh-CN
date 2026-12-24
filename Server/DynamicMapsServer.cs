@@ -68,6 +68,14 @@ public class DynamicMapsServer(
                         ShortName = "Ground Zero",
                         Description = "A map of Ground Zero. Ignore the fact there's two separate Ground Zero maps but they're the same. Crazy."
                     }
+                },
+                {
+                    "ch", new LocaleDetails()
+                    {
+                        Name = "中心区地图",
+                        ShortName = "中心区",
+                        Description = "中心区地图。别在意为什么有两张一模一样的中心区地图，真是怪事。"
+                    }
                 }
             }
         };
@@ -102,6 +110,14 @@ public class DynamicMapsServer(
                         Name = "Streets of Tarkov plan map",
                         ShortName = "Streets of Tarkov",
                         Description = "A map of Streets of Tarkov. Some say it's the best map, but only if you have a nasa pc."
+                    }
+                },
+                {
+                    "ch", new LocaleDetails()
+                    {
+                        Name = "塔科夫街区地图",
+                        ShortName = "塔科夫街区",
+                        Description = "塔科夫街区地图。有人说这是最好玩的地图，前提是你有一台 NASA 的电脑。"
                     }
                 }
             }
@@ -138,6 +154,14 @@ public class DynamicMapsServer(
                         ShortName = "Reserve",
                         Description = "A map of Reserve. For when you need to know where you are on the best map, and you think it's still 2020."
                     }
+                },
+                {
+                    "ch", new LocaleDetails()
+                    {
+                        Name = "储备站地图",
+                        ShortName = "储备站",
+                        Description = "储备站地图。如果你还活在 2020 年，想在这张最好玩的地图上找找自己在哪儿，就用它吧。"
+                    }
                 }
             }
         };
@@ -172,6 +196,14 @@ public class DynamicMapsServer(
                         Name = "Laboratory plan map",
                         ShortName = "Laboratory",
                         Description = "A map of Laboratory. Thank god this isn't live, or you'd never need this map because you would get head-eyes'd in 0.3 seconds off spawn."
+                    }
+                },
+                {
+                    "ch", new LocaleDetails()
+                    {
+                        Name = "实验室地图",
+                        ShortName = "实验室",
+                        Description = "实验室地图。幸好这里是单机版，否则你刚出生 0.3 秒就被打穿眼睛了，哪还用得着地图。"
                     }
                 }
             }
@@ -208,6 +240,14 @@ public class DynamicMapsServer(
                         ShortName = "Lighthouse",
                         Description = "A map of Lighthouse. This should help you navigate this map..oh wait. The design is so straightforward you don't really need a map. Such map design. Wow. 10/10.\n\n NOTICE: Does not include a map of the mines to Lightkeeper. Git gud."
                     }
+                },
+                {
+                    "ch", new LocaleDetails()
+                    {
+                        Name = "灯塔地图",
+                        ShortName = "灯塔",
+                        Description = "灯塔地图。有了它，你应该就能认路了……等等，这地方一条道走到底，哪用得着地图。好设计，满分。\n\n注意：不含通往灯塔商人的雷区路线。自己练吧。"
+                    }
                 }
             }
         };
@@ -242,6 +282,14 @@ public class DynamicMapsServer(
                         Name = "Labyrinth plan map",
                         ShortName = "Labyrinth",
                         Description = "A map of Labyrinth. Ignore the fact there's two separate Ground Zero maps but they're the same. Crazy."
+                    }
+                },
+                {
+                    "ch", new LocaleDetails()
+                    {
+                        Name = "迷宫地图",
+                        ShortName = "迷宫",
+                        Description = "迷宫地图。别在意为什么有两张一模一样的中心区地图，真是怪事。"
                     }
                 }
             }

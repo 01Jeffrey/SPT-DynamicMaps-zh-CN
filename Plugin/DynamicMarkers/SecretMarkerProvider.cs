@@ -125,7 +125,8 @@ public class SecretMarkerProvider : IDynamicMarkerProvider
         {
             Category = SecretCategory,
             ImagePath = SecretImagePath,
-            Text = point.Settings.Name.BsgLocalized(),
+            Text = point.Settings.Name,
+            TextSource = MarkerTextSource.Game,
             Position = MathUtils.ConvertToMapPosition(point.transform),
             Color = Settings.SecretPointColor.Value
         };

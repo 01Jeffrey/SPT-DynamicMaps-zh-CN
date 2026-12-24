@@ -82,7 +82,8 @@ public class TransitMarkerProvider : IDynamicMarkerProvider
         {
             Category = TransitCategory,
             ImagePath = TransitImagePath,
-            Text = point.parameters.description.BsgLocalized(),
+            Text = point.parameters.description,
+            TextSource = MarkerTextSource.Game,
             Position = MathUtils.ConvertToMapPosition(point.transform),
             Color = Settings.TransPointColor.Value
         };

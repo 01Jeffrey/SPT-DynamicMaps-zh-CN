@@ -159,8 +159,9 @@ namespace DynamicMaps.DynamicMarkers
             var color = Settings.BackpackColor.Value;
 
             // try adding the marker
-            var marker = map.AddTransformMarker(lootItem.TrackableTransform, lootItem.Item.ShortName.BsgLocalized(),
+            var marker = map.AddTransformMarker(lootItem.TrackableTransform, lootItem.Item.ShortName,
                                                 BackpackCategory, color, BackpackImagePath, BackpackSize);
+            marker.SetTextSource(MarkerTextSource.Game);
 
             marker.Settle(lootItem.RigidBody, settled =>
             {
@@ -169,7 +170,8 @@ namespace DynamicMaps.DynamicMarkers
 
                 _backpackMarkers[itemNetId] = map.ReplaceWithStaticMarker(settled, new MapMarkerDef
                 {
-                    Text = lootItem.Item.ShortName.BsgLocalized(),
+                    Text = lootItem.Item.ShortName,
+                    TextSource = MarkerTextSource.Game,
                     Category = BackpackCategory,
                     Color = Settings.BackpackColor.Value,
                     ImagePath = BackpackImagePath

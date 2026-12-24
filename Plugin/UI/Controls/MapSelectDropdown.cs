@@ -29,6 +29,7 @@ namespace DynamicMaps.UI.Controls
         private readonly Dictionary<string, MapDef> _mapDefs = new();
         private List<MapDef> _selectableMapDefs;
         private string _nameFilter;
+        private bool _refreshingLanguage;
 
         public static MapSelectDropdown Create(GameObject prefab, Transform parent)
         {
@@ -46,13 +47,13 @@ namespace DynamicMaps.UI.Controls
         private void Awake()
         {
             _dropdown = gameObject.GetComponentInChildren<DropDownBox>();
-            _dropdown.SetLabelText("Select a Map");
+            _dropdown.SetLabelText(MapText.Get("Select a Map"));
             _dropdown.OnValueChanged.Subscribe(OnSelectDropdownMap);
         }
 
         private void OnSelectDropdownMap(int index)
         {
-            if (_selectableMapDefs == null || index < 0 || index >= _selectableMapDefs.Count)
+            if (_refreshingLanguage || _selectableMapDefs == null || index < 0 || index >= _selectableMapDefs.Count)
             {
                 return;
             }
@@ -70,7 +71,29 @@ namespace DynamicMaps.UI.Controls
             }
 
             _selectableMapDefs = mapDefList.ToList();
+            ShowOptions();
+        }
 
+        internal void RefreshLanguage(MapDef current)
+        {
+            // DropDownBox.Show can raise a selection event. Keep the map and viewport intact.
+            _refreshingLanguage = true;
+            try
+            {
+                _dropdown.SetLabelText(MapText.Get("Select a Map"));
+                ShowOptions();
+                var index = _selectableMapDefs.IndexOf(current);
+                if (index >= 0)
+                    _dropdown.UpdateValue(index);
+            }
+            finally
+            {
+                _refreshingLanguage = false;
+            }
+        }
+
+        private void ShowOptions()
+        {
             if (_selectableMapDefs.Count == 0)
             {
                 gameObject.SetActive(false);
@@ -80,7 +103,7 @@ namespace DynamicMaps.UI.Controls
             var options = new Il2CppSystem.Collections.Generic.List<string>();
             foreach (var def in _selectableMapDefs)
             {
-                options.Add(def.DisplayName);
+                options.Add(MapText.Get(def.DisplayName));
             }
 
             _dropdown.Show(options);

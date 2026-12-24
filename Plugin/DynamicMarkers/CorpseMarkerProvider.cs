@@ -278,6 +278,7 @@ namespace DynamicMaps.DynamicMarkers
                 Category = category,
                 ImagePath = imagePath,
                 Text = player.Profile.GetCorrectedNickname(),
+                TextSource = MarkerTextSource.Nickname,
                 Color = color,
                 Position = MathUtils.ConvertToMapPosition(((IPlayer)player).Position)
             };

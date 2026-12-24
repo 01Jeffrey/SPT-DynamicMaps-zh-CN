@@ -23,7 +23,7 @@ namespace DynamicMaps.UI.Controls
         {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 _mapViewTransform, Input.mousePosition, null, out Vector2 mouseRelative);
-            Text.text = $"Cursor: {mouseRelative.x:F} {mouseRelative.y:F}";
+            Text.text = $"{MapText.Get("Cursor")}: {mouseRelative.x:F} {mouseRelative.y:F}";
         }
     }
 }
