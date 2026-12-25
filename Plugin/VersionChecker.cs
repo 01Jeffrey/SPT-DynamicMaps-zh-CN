@@ -25,7 +25,10 @@ namespace DynamicMaps
             int buildVersion = DynamicMaps.Plugin.TarkovVersion;
             if (currentVersion != buildVersion)
             {
-                string errorMessage = $"ERROR: This version of DynamicMaps was built for Tarkov {buildVersion}, but you are running {currentVersion}. Please download the correct plugin version.";
+                bool useChinese = MapText.IsChinese || System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+                string errorMessage = useChinese
+                    ? $"错误：此版本的 DynamicMaps 适用于塔科夫 {buildVersion}，当前运行版本为 {currentVersion}。请下载对应版本的插件。"
+                    : $"ERROR: This version of DynamicMaps was built for Tarkov {buildVersion}, but you are running {currentVersion}. Please download the correct plugin version.";
                 logger.LogError(errorMessage);
                 IL2CPPChainloader.Instance.DependencyErrors.Add(errorMessage);
 
@@ -68,7 +71,8 @@ namespace DynamicMaps
             GUILayout.Label(entry.Description.Description, styleNormal, GUILayout.ExpandWidth(true));
 
             // Centered red disabled text
-            GUILayout.Label("Plugin has been disabled!", styleError, GUILayout.ExpandWidth(true));
+            bool useChinese = MapText.IsChinese || System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+            GUILayout.Label(useChinese ? "插件已禁用！" : "Plugin has been disabled!", styleError, GUILayout.ExpandWidth(true));
             GUILayout.EndVertical();
         }
 

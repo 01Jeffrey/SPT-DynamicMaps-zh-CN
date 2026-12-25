@@ -1,4 +1,4 @@
-# Run with PowerShell 7.6+ after building the Release package. No running game needed.
+﻿# Run with PowerShell 7.6+ after building the Release package. No running game needed.
 param([string]$Package)
 
 $ErrorActionPreference = 'Stop'
@@ -31,12 +31,15 @@ try {
     }
 
     $type = $assembly.GetType('DynamicMaps.MapText', $true)
+    $langEnum = $assembly.GetType('DynamicMaps.ELanguageMode', $true)
     $flags = [Reflection.BindingFlags]'Static,NonPublic'
     $setCulture = $type.GetMethod('SetCulture', $flags)
+    $setLanguageMode = $type.GetMethod('SetLanguageMode', $flags)
     $get = $type.GetMethod('Get', $flags)
     $reader = [IO.StreamReader]::new($assembly.GetManifestResourceStream('DynamicMaps.Chinese.json'))
     try { $catalog = $reader.ReadToEnd() | ConvertFrom-Json -AsHashtable } finally { $reader.Dispose() }
 
+    $null = $setLanguageMode.Invoke($null, @([Enum]::Parse($langEnum, 'Auto')))
     foreach ($code in @('ch', 'CH', 'zh', 'zh-CN', 'zh_Hans', 'zh-TW')) {
         $null = $setCulture.Invoke($null, @($code))
         if ($get.Invoke($null, @('Select a Map')) -cne '选择地图') { throw "Chinese failed for $code" }
@@ -52,6 +55,14 @@ try {
             if ($get.Invoke($null, @($key)) -cne $key) { throw "English fallback failed for $code and $key" }
         }
     }
+
+    $null = $setCulture.Invoke($null, @('en'))
+    $null = $setLanguageMode.Invoke($null, @([Enum]::Parse($langEnum, 'Chinese')))
+    if ($get.Invoke($null, @('Enabled')) -cne '已启用') { throw 'Manual Chinese override failed' }
+    $null = $setCulture.Invoke($null, @('ch'))
+    $null = $setLanguageMode.Invoke($null, @([Enum]::Parse($langEnum, 'English')))
+    if ($get.Invoke($null, @('Enabled')) -cne 'Enabled') { throw 'Manual English override failed' }
+    $null = $setLanguageMode.Invoke($null, @([Enum]::Parse($langEnum, 'Auto')))
 
     $maps = @($archive.Entries | Where-Object FullName -like "${client}Maps/*.jsonc")
     if ($maps.Count -ne (Get-ChildItem "$root/Plugin/Resources/Maps" -Recurse -Filter '*.jsonc').Count) {
@@ -79,6 +90,9 @@ try {
     foreach ($match in @($settings) + @($descriptions) + @($sections)) {
         $key = $match.Groups[1].Value
         if (!$catalog.ContainsKey($key)) { throw "Missing setting text $key" }
+    }
+    foreach ($uiKey in @('Auto', 'Chinese', 'English', 'Enabled', 'Disabled', 'Clear', 'Reset', 'Cancel', 'Not set', 'Press any key combination', 'Red', 'Green', 'Blue', 'Alpha')) {
+        if (!$catalog.ContainsKey($uiKey)) { throw "Missing F12 UI text $uiKey" }
     }
     Write-Output "Passed: $($maps.Count) maps, $count labels and markers, $($settings.Count) fixed settings, $($catalog.Count) entries."
 } finally {

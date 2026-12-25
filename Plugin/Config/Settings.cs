@@ -21,6 +21,7 @@ namespace DynamicMaps.Config
         #region General
 
         private const string GeneralTitle = "1. General";
+        public static ConfigEntry<ELanguageMode> Language;
         public static ConfigEntry<bool> ReplaceMapScreen;
         public static ConfigEntry<KeyboardShortcut> CenterOnPlayerHotkey;
         public static ConfigEntry<KeyboardShortcut> DumpInfoHotkey;
@@ -165,6 +166,15 @@ namespace DynamicMaps.Config
         {
             _config = config;
             #region General
+
+            ConfigEntries.Add(Language = config.Bind(
+                GeneralTitle,
+                "Language",
+                ELanguageMode.Auto,
+                new ConfigDescription(
+                    "Plugin display language. Auto follows the game language.",
+                    null,
+                    new ConfigurationManagerAttributes())));
 
             ConfigEntries.Add(ReplaceMapScreen = config.Bind(
                 GeneralTitle,
@@ -1078,6 +1088,9 @@ namespace DynamicMaps.Config
             #endregion
             
             RecalcOrder();
+            Language.SettingChanged += OnLanguageChanged;
+            MapText.SetLanguageMode(Language.Value);
+            RefreshLanguage(false);
         }
         
         public static void RegisterMapPreference(string location, IEnumerable<string> maps)
@@ -1119,43 +1132,79 @@ namespace DynamicMaps.Config
             return MapPreferences.TryGetValue(location, out var preference) ? preference.Value : "Automatic";
         }
 
-        internal static void RefreshLanguage()
+        internal static void RefreshLanguage(bool refreshManager = true)
         {
+            SettingsDrawer.ClearBuffers();
             foreach (var entry in ConfigEntries)
                 Localize(entry);
+
+            if (refreshManager)
+                SettingsDrawer.RefreshConfigurationManager();
+        }
+
+        private static void OnLanguageChanged(object sender, EventArgs e)
+        {
+            if (!MapText.SetLanguageMode(Language.Value))
+                return;
+
+            RefreshLanguage();
+            Plugin.Instance?.Map?.RefreshLanguage(true);
         }
 
         private static void Localize(ConfigEntryBase entry)
         {
             // Only override what ConfigurationManager displays. Keep saved keys and values stable.
             var attributes = (ConfigurationManagerAttributes)entry.Description.Tags[0];
+            var displayKey = Uri.UnescapeDataString(entry.Definition.Key);
             attributes.Category = MapText.IsChinese ? MapText.Get(entry.Definition.Section) : null;
-            attributes.DispName = MapText.IsChinese ? MapText.Get(entry.Definition.Key) : null;
+            attributes.DispName = MapText.IsChinese ? MapText.Get(displayKey) : null;
             attributes.Description = MapText.IsChinese ? MapText.Get(entry.Description.Description) : null;
+            attributes.CustomDrawer = null;
+            attributes.CustomHotkeyDrawer = null;
+            attributes.HideDefaultButton = null;
 
-            // ConfigurationManager normally draws these choices with ToString(), which
-            // would expose the English values used in the config file.
-            attributes.CustomDrawer = !MapText.IsChinese ? null : entry switch
-            {
-                ConfigEntry<EMiniMapShape> => ChoiceDrawer(Enum.GetValues<EMiniMapShape>(), 2),
-                ConfigEntry<EMiniMapPosition> => ChoiceDrawer(Enum.GetValues<EMiniMapPosition>(), 5),
-                ConfigEntry<string> when entry.Description.AcceptableValues is AcceptableValueList<string> list
-                    => ChoiceDrawer(list.AcceptableValues, 2),
-                _ => null
-            };
-        }
+            if (!MapText.IsChinese)
+                return;
 
-        private static Action<ConfigEntryBase> ChoiceDrawer<T>(T[] choices, int columns)
-        {
-            Il2CppStringArray labels = choices.Select(value => MapText.Get(value.ToString())).ToArray();
-            return entry =>
+            switch (entry)
             {
-                var setting = (ConfigEntry<T>)entry;
-                var current = Array.IndexOf(choices, setting.Value);
-                var selected = GUILayout.SelectionGrid(current, labels, Math.Min(columns, choices.Length));
-                if (selected != current && selected >= 0 && selected < choices.Length)
-                    setting.Value = choices[selected];
-            };
+                case ConfigEntry<KeyboardShortcut>:
+                    attributes.CustomHotkeyDrawer = SettingsDrawer.DrawHotkey;
+                    attributes.HideDefaultButton = true;
+                    break;
+                case ConfigEntry<bool>:
+                    attributes.CustomDrawer = SettingsDrawer.DrawBool;
+                    attributes.HideDefaultButton = true;
+                    break;
+                case ConfigEntry<float> when entry.Description.AcceptableValues is AcceptableValueRange<float>:
+                    attributes.CustomDrawer = SettingsDrawer.DrawFloatRange;
+                    attributes.HideDefaultButton = true;
+                    break;
+                case ConfigEntry<int> when entry.Description.AcceptableValues is AcceptableValueRange<int>:
+                    attributes.CustomDrawer = SettingsDrawer.DrawIntRange;
+                    attributes.HideDefaultButton = true;
+                    break;
+                case ConfigEntry<Color>:
+                    attributes.CustomDrawer = SettingsDrawer.DrawColor;
+                    attributes.HideDefaultButton = true;
+                    break;
+                case ConfigEntry<ELanguageMode>:
+                    attributes.CustomDrawer = SettingsDrawer.ChoiceDrawer(Enum.GetValues<ELanguageMode>(), 3);
+                    attributes.HideDefaultButton = true;
+                    break;
+                case ConfigEntry<EMiniMapShape>:
+                    attributes.CustomDrawer = SettingsDrawer.ChoiceDrawer(Enum.GetValues<EMiniMapShape>(), 2);
+                    attributes.HideDefaultButton = true;
+                    break;
+                case ConfigEntry<EMiniMapPosition>:
+                    attributes.CustomDrawer = SettingsDrawer.ChoiceDrawer(Enum.GetValues<EMiniMapPosition>(), 5);
+                    attributes.HideDefaultButton = true;
+                    break;
+                case ConfigEntry<string> when entry.Description.AcceptableValues is AcceptableValueList<string> list:
+                    attributes.CustomDrawer = SettingsDrawer.ChoiceDrawer(list.AcceptableValues, 2);
+                    attributes.HideDefaultButton = true;
+                    break;
+            }
         }
 
         private static void RecalcOrder()

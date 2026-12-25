@@ -152,7 +152,7 @@ namespace DynamicMaps.UI
         {
             var manager = LocalizationManager.Instance;
             MapText.SetCulture(manager?.Culture);
-            GameText.PrepareEnglish(manager);
+            GameText.PrepareLocale(manager);
             Settings.RefreshLanguage();
 
             // make our game object hierarchy
@@ -249,15 +249,17 @@ namespace DynamicMaps.UI
             
             // load initial maps from path
             _mapSelectDropdown.LoadMapDefsFromPath(MapRelPath);
-            _unsubscribeLanguage = manager?.AddLocaleUpdateListener(RefreshLanguage);
+            _unsubscribeLanguage = manager?.AddLocaleUpdateListener(OnGameLocaleUpdated);
         }
 
-        private void RefreshLanguage()
+        private void OnGameLocaleUpdated() => RefreshLanguage(false);
+
+        internal void RefreshLanguage(bool force = false)
         {
             var manager = LocalizationManager.Instance;
             var changed = MapText.SetCulture(manager?.Culture);
-            GameText.PrepareEnglish(manager);
-            if (!changed)
+            GameText.PrepareLocale(manager);
+            if (!changed && !force)
                 return;
 
             Settings.RefreshLanguage();
@@ -293,7 +295,7 @@ namespace DynamicMaps.UI
             {
                 return;
             }
-            if (GameText.ApplyPendingEnglish())
+            if (GameText.ApplyPendingLocale())
                 _mapView.RefreshLanguage();
             if (IsExternalMode(_mode) && _externalMaps.Active == null)
             {

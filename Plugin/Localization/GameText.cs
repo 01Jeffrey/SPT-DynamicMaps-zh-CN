@@ -11,42 +11,45 @@ namespace DynamicMaps;
 // any additions by server mods. Never change the game's own language or locale tables.
 internal static class GameText
 {
-    private static Task<Dictionary<string, string>> _loading;
-    private static Dictionary<string, string> _english;
+    private static readonly Dictionary<string, Task<Dictionary<string, string>>> Loading = new();
+    private static readonly Dictionary<string, Dictionary<string, string>> Loaded = new();
 
-    internal static void PrepareEnglish(LocalizationManager manager)
+    private static string ActiveLocale => MapText.IsChinese ? "ch" : "en";
+
+    internal static void PrepareLocale(LocalizationManager manager)
     {
-        if (MapText.IsChinese || _english != null || _loading != null
-            || manager?.Culture is null or "" or "en" || manager.ContainsCulture("en"))
+        var locale = ActiveLocale;
+        if (Loaded.ContainsKey(locale) || Loading.ContainsKey(locale)
+            || string.Equals(manager?.Culture, locale, System.StringComparison.OrdinalIgnoreCase)
+            || manager?.ContainsCulture(locale) == true)
             return;
 
-        // A client started in a third language may not have loaded English at all.
-        _loading = LoadEnglish();
+        Loading[locale] = LoadLocale(locale);
     }
 
-    private static async Task<Dictionary<string, string>> LoadEnglish()
+    private static async Task<Dictionary<string, string>> LoadLocale(string locale)
     {
-        var json = await RequestHandler.GetJsonAsync("/client/locale/en").ConfigureAwait(false);
+        var json = await RequestHandler.GetJsonAsync($"/client/locale/{locale}").ConfigureAwait(false);
         using var response = JsonDocument.Parse(json);
         return response.RootElement.GetProperty("data").Deserialize<Dictionary<string, string>>();
     }
 
     // Consume the result on Unity's main thread so existing markers can refresh safely.
-    internal static bool ApplyPendingEnglish()
+    internal static bool ApplyPendingLocale()
     {
-        if (_loading == null || !_loading.IsCompleted)
+        var locale = ActiveLocale;
+        if (!Loading.TryGetValue(locale, out var task) || !task.IsCompleted)
             return false;
 
-        var completed = _loading;
-        _loading = null;
-        if (!completed.IsCompletedSuccessfully)
+        Loading.Remove(locale);
+        if (!task.IsCompletedSuccessfully)
         {
-            Plugin.Log.LogWarning($"Could not load English map names: {completed.Exception?.GetBaseException().Message}");
+            Plugin.Log.LogWarning($"Could not load {locale} map names: {task.Exception?.GetBaseException().Message}");
             return false;
         }
 
-        _english = completed.Result;
-        return !MapText.IsChinese;
+        Loaded[locale] = task.Result;
+        return true;
     }
 
     internal static string Get(string key)
@@ -54,11 +57,11 @@ internal static class GameText
         if (string.IsNullOrWhiteSpace(key))
             return "";
 
-        if (!MapText.IsChinese && _english != null && _english.TryGetValue(key, out var english))
-            return english;
+        var locale = ActiveLocale;
+        if (Loaded.TryGetValue(locale, out var table) && table != null && table.TryGetValue(key, out var cached) && !string.IsNullOrEmpty(cached))
+            return cached;
 
         var manager = LocalizationManager.Instance;
-        var locale = MapText.IsChinese ? "ch" : "en";
         if (manager == null)
             return MapText.Get(key);
 
