@@ -12,7 +12,7 @@ namespace DynamicMaps.Config;
 internal static class SettingsDrawer
 {
     private static readonly Dictionary<ConfigEntryBase, string> NumberTextBuffers = new();
-    private static readonly Dictionary<ConfigEntryBase, Texture2D> ColorSwatches = new();
+    private static readonly Dictionary<ConfigEntryBase, (Texture2D Tex, Color Last)> ColorSwatches = new();
     private static readonly KeyCode[] AllKeyCodes = Enum.GetValues<KeyCode>();
 
     private static void DrawResetButton(ConfigEntryBase entry)
@@ -157,16 +157,24 @@ internal static class SettingsDrawer
             setting.Value = c;
         }
 
-        if (!ColorSwatches.TryGetValue(entry, out var tex) || tex == null)
+        if (!ColorSwatches.TryGetValue(entry, out var swatch) || swatch.Tex == null)
         {
-            tex = new Texture2D(1, 1);
+            var tex = new Texture2D(1, 1);
             tex.hideFlags = HideFlags.HideAndDontSave;
-            ColorSwatches[entry] = tex;
+            tex.SetPixel(0, 0, c);
+            tex.Apply();
+            swatch = (tex, c);
+            ColorSwatches[entry] = swatch;
         }
-        tex.SetPixel(0, 0, c);
-        tex.Apply();
+        else if (swatch.Last != c)
+        {
+            swatch.Tex.SetPixel(0, 0, c);
+            swatch.Tex.Apply();
+            ColorSwatches[entry] = (swatch.Tex, c);
+        }
+
         var rect = GUILayoutUtility.GetRect(26f, 18f, GUILayout.Width(26f), GUILayout.ExpandWidth(false));
-        GUI.DrawTexture(rect, tex);
+        GUI.DrawTexture(rect, swatch.Tex);
 
         DrawResetButton(entry);
     }

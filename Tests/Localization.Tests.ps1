@@ -91,7 +91,7 @@ try {
         $key = $match.Groups[1].Value
         if (!$catalog.ContainsKey($key)) { throw "Missing setting text $key" }
     }
-    foreach ($uiKey in @('Auto', 'Chinese', 'English', 'Enabled', 'Disabled', 'Clear', 'Reset', 'Cancel', 'Not set', 'Press any key combination', 'Red', 'Green', 'Blue', 'Alpha')) {
+    foreach ($uiKey in @('Auto', 'Chinese', 'English', 'Enabled', 'Disabled', 'Clear', 'Reset', 'Cancel', 'Not set', 'Press any key combination', 'Red', 'Green', 'Blue', 'Alpha', 'Plugin / mod settings', 'Normal settings', 'Keyboard shortcuts', 'Advanced settings', 'Debug info', 'Open Log', 'Close', 'Search: ', 'Collapse All', 'Expand All')) {
         if (!$catalog.ContainsKey($uiKey)) { throw "Missing F12 UI text $uiKey" }
     }
     Write-Output "Passed: $($maps.Count) maps, $count labels and markers, $($settings.Count) fixed settings, $($catalog.Count) entries."
